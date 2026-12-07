@@ -682,7 +682,7 @@ func (_ *BazelRegistry) resolveTargets(projectRoot string) ([]ModuleTarget, erro
 // shouldExcludeTarget determines if the given target (label) is possibly internal.
 func shouldExcludeTarget(label label.Label) bool {
 	// Check target's path segments: if any segment (split on non-word characters and filtered to letters)
-	for _, segment := range strings.Split(label.Pkg, string(filepath.Separator)) {
+	for _, segment := range strings.Split(label.Pkg, "/") {
 		switch segment {
 		case "thirdparty", "third-party", "third_party", "3rd_party", "deps", "tests", "internal", "impl", "test":
 			return true

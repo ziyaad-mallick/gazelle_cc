@@ -86,7 +86,7 @@ func appendHeaderImportSpecs(imports []resolve.ImportSpec, header, pkg string, a
 		}
 		// Ensure the prefix ends with path separator to distinguish include=foo hdrs=[foo.h, foo/bar.h]
 		// It was already cleaned so there won't be duplicate path seperators here
-		relativeTo = relativeTo + string(filepath.Separator)
+		relativeTo = relativeTo + "/"
 		relativePath, matching := strings.CutPrefix(fullyQualifiedPath, relativeTo)
 		if !matching {
 			// If the include directory is not relative to canonical form it's would be simply ignored.
@@ -237,9 +237,10 @@ func expandGlob(config *config.Config, pkg string, glob rule.GlobValue) ([]strin
 		if err != nil {
 			log.Panicf("gazelle_cc: failed to get relative path of %s to %s: %v", current_subdir, pkg, err)
 		}
+		pkgRelativeSubdir = filepath.ToSlash(pkgRelativeSubdir)
 
 		fileMatcher := func(file string) (pkgRelativeFile string, ok bool) {
-			pkgRelativeFile = filepath.Join(pkgRelativeSubdir, file)
+			pkgRelativeFile = path.Join(pkgRelativeSubdir, file)
 			globMatcher := func(pattern string) bool { return doublestar.MatchUnvalidated(pattern, pkgRelativeFile) }
 			ok = slices.ContainsFunc(includePatterns, globMatcher) && !slices.ContainsFunc(excludePatterns, globMatcher)
 			return
@@ -250,7 +251,7 @@ func expandGlob(config *config.Config, pkg string, glob rule.GlobValue) ([]strin
 
 		// Traverse the subdirectories
 		for _, subdir := range di.Subdirs {
-			traverse(filepath.Join(current_subdir, subdir))
+			traverse(path.Join(current_subdir, subdir))
 		}
 	}
 
