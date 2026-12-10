@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - ci/windows-tests-5
 
 concurrency:
   group: ci-${{ github.head_ref }}-${{ github.event_name }}
